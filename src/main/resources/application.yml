@@ -1,0 +1,88 @@
+# Every setting below can be overridden with the environment variable shown in ${...}.
+# No API key is stored in this file: OPENAI_API_KEY is read from the environment only.
+
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: akka-rag
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ragdb}
+    username: ${DB_USER:rag}
+    password: ${DB_PASSWORD:rag}
+  ai:
+    # Which provider Spring AI wires up: "ollama", "openai" or "none".
+    model:
+      chat: ${AI_CHAT_PROVIDER:ollama}
+      embedding: ${AI_EMBEDDING_PROVIDER:ollama}
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
+    # Spring AI's own retry is turned off so that retries are visibly handled by the actors
+    # (backoff supervision on EmbedderActor, re-queueing in IngestionCoordinator).
+    retry:
+      max-attempts: 1
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        options:
+          model: ${OLLAMA_CHAT_MODEL:llama3.1}
+          temperature: 0.2
+      embedding:
+        options:
+          model: ${OLLAMA_EMBEDDING_MODEL:nomic-embed-text}
+    openai:
+      # Any OpenAI-compatible endpoint works (set OPENAI_BASE_URL).
+      api-key: ${OPENAI_API_KEY:}
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+      chat:
+        options:
+          model: ${OPENAI_CHAT_MODEL:gpt-4o-mini}
+          temperature: 0.2
+      embedding:
+        options:
+          model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        table-name: ${VECTOR_TABLE:vector_store}
+        # Must match the embedding model: nomic-embed-text = 768, text-embedding-3-small = 1536.
+        # If you switch models, also use a new VECTOR_TABLE (or drop the old table).
+        dimensions: ${EMBEDDING_DIMENSIONS:768}
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+
+app:
+  cache-dir: ${CACHE_DIR:./data/cache}
+  local-sources-enabled: ${LOCAL_SOURCES_ENABLED:true}
+  ingest:
+    max-concurrent-batches: ${INGEST_MAX_CONCURRENT:4}
+    batch-size: ${INGEST_BATCH_SIZE:8}
+    batch-timeout: ${INGEST_BATCH_TIMEOUT:60s}
+    max-attempts-per-batch: ${INGEST_MAX_ATTEMPTS:5}
+    backoff-min: ${INGEST_BACKOFF_MIN:500ms}
+    backoff-max: ${INGEST_BACKOFF_MAX:10s}
+  chunking:
+    max-chars: ${CHUNK_MAX_CHARS:1200}
+    overlap-chars: ${CHUNK_OVERLAP_CHARS:200}
+  query:
+    default-top-k: ${QUERY_TOP_K:5}
+    retrieve-timeout: ${QUERY_RETRIEVE_TIMEOUT:15s}
+    generate-timeout: ${QUERY_GENERATE_TIMEOUT:90s}
+  fault:
+    # Demo switches: simulate HTTP 429 from the embedding API / the LLM.
+    embedding-failure-rate: ${FAULT_EMBED_RATE:0.0}
+    embedding-fail-first: ${FAULT_EMBED_FAIL_FIRST:0}
+    llm-failure-rate: ${FAULT_LLM_RATE:0.0}
+  github:
+    api-url: ${GITHUB_API_URL:https://api.github.com}
+    token: ${GITHUB_TOKEN:}
+    max-files: ${GITHUB_MAX_FILES:100}
+    max-issues: ${GITHUB_MAX_ISSUES:50}
+
+logging:
+  level:
+    edu.neu.akkarag: INFO

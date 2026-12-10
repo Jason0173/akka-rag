@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: akka-rag-postgres
+    environment:
+      POSTGRES_DB: ragdb
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag -d ragdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Optional local models. Start with:  docker compose --profile ollama up -d
+  # then pull the models once:
+  #   docker exec akka-rag-ollama ollama pull nomic-embed-text
+  #   docker exec akka-rag-ollama ollama pull llama3.1
+  # (On a Mac, running Ollama natively is much faster than in Docker.)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: akka-rag-ollama
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+
+volumes:
+  pgdata:
+  ollama:

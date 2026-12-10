@@ -1,0 +1,10 @@
+# Profile "offline": no API key and no Ollama needed. Local stand-in models are used instead
+# (see OfflineModelsConfig). Good for checking the pipeline; answers are extracts, not generated text.
+spring:
+  ai:
+    model:
+      chat: none
+      embedding: none
+    vectorstore:
+      pgvector:
+        table-name: ${VECTOR_TABLE:vector_store_offline}
