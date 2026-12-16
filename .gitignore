@@ -4,3 +4,4 @@ data/
 *.iml
 .vscode/
 .env
+__pycache__/
