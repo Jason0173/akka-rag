@@ -151,6 +151,22 @@ FAULT_EMBED_RATE=0.3 mvn spring-boot:run          # 30% of embedding calls fail 
 The log shows the supervisor restarting `EmbedderActor` with backoff and the coordinator retrying batches, and
 `GET /ingest/<jobId>` ends with `"state":"DONE"`, `chunksStored == chunks` and a non-zero `retries` count.
 
+## Evaluation
+
+`eval/questions.json` holds 15 questions about `pgvector/pgvector` with expected answers. Ingest that repository first,
+then send every question to the running service:
+
+```bash
+curl -s -X POST localhost:8080/ingest -H 'Content-Type: application/json' \
+  -d '{"repo":"pgvector/pgvector","maxIssues":30}'
+python3 eval/run_eval.py            # options: --base-url, --top-k (default 5)
+```
+
+On Windows, run it as `py -3 eval/run_eval.py`. A bare `python3`, or the `py` launcher following the script's
+`#!/usr/bin/env python3` line, can open the Microsoft Store placeholder instead of your installed Python.
+
+The script writes `eval/results.md` (a table with empty scoring columns to fill in by hand) and `eval/results.json`.
+
 ## Configuration
 
 All settings live in `src/main/resources/application.yml` and can be overridden with environment variables:
