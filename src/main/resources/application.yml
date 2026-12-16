@@ -25,6 +25,9 @@ spring:
     # (backoff supervision on EmbedderActor, re-queueing in IngestionCoordinator).
     retry:
       max-attempts: 1
+      # Spring AI treats every 4xx as permanent (NonTransientAiException) unless listed here.
+      # 429 must count as temporary, so that EmbedderActor backs off and the batch is retried.
+      on-http-codes: 429
     ollama:
       base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
       chat:
